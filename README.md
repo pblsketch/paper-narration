@@ -1,0 +1,26 @@
+# 논문 낭독 스킬 (paper-narration)
+
+논문·보고서 PDF를 **장별 낭독 MP3**로 만들고, 장마다 **사전 질문·핵심 요약·떠올려 보기 퀴즈**(학습 장치)와 **문장 자막**이 붙은 **듣기 페이지**로 묶어 주는 에이전트 스킬입니다. 처음 쓸 때 인터뷰로 낭독 모델·목소리·속도·빼고 읽을 내용·학습 장치·배경음·결과 받는 방법을 맞춥니다.
+
+## 낭독 모델
+| 모델 | 한국어 목소리 | 라이선스 | 이 스킬을 만든 4코어 CPU에서 |
+|---|---|---|---|
+| Supertonic 3 (기본) | 여성 5, 남성 5 | OpenRAIL-M | 낭독 1분에 약 11~16초 |
+| Supertonic 2 | 여성 5, 남성 5 | OpenRAIL-M | 낭독 1분에 약 7초 |
+| Qwen3-TTS CustomVoice | sohee(한국어 모국어) 등 9개 | Apache-2.0 | 낭독 1분에 3분 넘게 (GPU 권장) |
+
+처음 쓸 때 모델마다 모든 목소리로 같은 문장을 읽은 맛보기 페이지를 만들어 들어 보고 고릅니다. 조사한 다른 모델과 넣지 않은 이유: [`paper-narration/references/models.md`](paper-narration/references/models.md)
+
+## 설치
+- **Claude(claude.ai, Claude 앱)**: [Releases](../../releases)에서 `paper-narration.zip`을 받아 사이드바 Plugins → Add → Upload plugin으로 올립니다. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다.
+- **Claude Code**: `paper-narration/` 폴더를 `~/.claude/skills/`에 둡니다.
+- **OpenAI dots, Meta Muse**: 사용자가 스킬을 설치하는 공식 방법은 확인하지 못했지만 둘 다 자기 리눅스 환경에서 코드를 돌릴 수 있다고 알려져 있습니다. zip을 주고 "풀어서 SKILL.md대로 해 줘, 먼저 check를 돌려 줘"라고 부탁해 보세요.
+- **Pickle**: 브라우저·전화 에이전트라 이 스킬을 돌린 근거를 찾지 못했습니다.
+- 조사 내용과 출처: [`paper-narration/references/agents.md`](paper-narration/references/agents.md)
+
+자세한 사용 안내: [`paper-narration/README.md`](paper-narration/README.md)
+
+## 라이선스와 포함하지 않은 것
+- 낭독 모델 가중치는 저장소에 넣지 않았습니다. 처음 쓸 때 `setup-model` 명령이 Hugging Face 공식 저장소(Supertone/supertonic-3, supertonic-2, Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice)에서 내려받습니다. Supertonic은 OpenRAIL-M(금지된 쓰임새 목록 있음), Qwen3-TTS는 Apache-2.0입니다.
+- `paper-narration/scripts/supertonic_helper.py`는 Supertone 공식 예제 코드이며 MIT 라이선스입니다 (`paper-narration/scripts/LICENSE-supertonic-code-MIT.txt`).
+- 배경음과 알림음(`paper-narration/assets/*.mp3`)은 코드로 만든 소리입니다.

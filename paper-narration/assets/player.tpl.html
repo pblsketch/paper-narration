@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>/*TITLE*/</title>
+<meta name="claude:search" content="논문을 낭독한 음성을 장별로 이어 듣는 개인용 오디오 플레이어. 여러 논문을 연도순 플레이리스트로 이어 듣고, 장마다 미리 생각해 볼 질문, 핵심 요약, 떠올려 보기 퀴즈를 들을 수 있으며, 배경음(브라운 노이즈, 빗소리, 앰비언트)을 켤 수 있습니다. 15초 앞뒤 이동, 배속 조절, 이어 듣기가 되고, 낭독 중인 문장을 자막으로 강조해 보여 주며 문장을 누르면 그 부분부터 재생합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#17181a,#ededee);--mute:light-dark(#76787d,#9a9ca2);--soft:light-dark(#f4f5f6,#1c1d20);--line:light-dark(#e8e9eb,#2a2b2f);--acc:light-dark(#1f6b55,#6fc7a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:24px 20px 56px}
+h1{font:600 15px/1.2 "IBM Plex Sans KR",sans-serif;color:var(--mute);margin:0 0 20px}
+.now{padding:0 0 8px}
+.now .paper{font-size:14px;color:var(--mute);margin:0;line-height:1.45}
+.now h2{font:700 28px/1.2 "Gowun Batang",serif;margin:8px 0 6px}
+.part{font-size:13px;color:var(--acc);font-weight:600;margin:0 0 16px;min-height:20px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:12px;min-height:44px;min-width:44px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctl button{font-size:14px;color:var(--mute);padding:0 6px}
+.ctl .play{width:72px;height:72px;border-radius:50%;background:var(--acc);color:var(--bg);font-size:24px}
+.seg{display:flex;justify-content:center;gap:4px;margin-top:10px;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{flex:1;font-size:13px;min-height:36px;border-radius:9px;color:var(--mute);min-width:0;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.row label,.row span{font-size:13px;color:var(--mute)}
+.sw{font-size:13px;padding:0 14px;min-height:36px;background:var(--soft);color:var(--mute)}
+.sw[aria-pressed=true]{background:var(--acc);color:var(--bg);font-weight:600}
+.vol{display:flex;align-items:center;gap:10px;margin-top:8px}
+.vol span{font-size:13px;color:var(--mute);flex:none}
+.vol input{flex:1}
+section{margin-top:36px}
+h3{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.papers{display:grid;gap:8px}
+.pcard{display:block;width:100%;text-align:start;background:var(--soft);padding:14px 16px}
+.pcard[aria-current=true]{outline:2px solid var(--acc);outline-offset:-2px}
+.pcard b{display:block;font-size:15px;font-weight:600;line-height:1.45}
+.pcard span{color:var(--mute);font-size:13px}
+ol{list-style:none;margin:0;padding:0}
+li button{display:flex;width:100%;gap:14px;align-items:center;text-align:start;padding:12px 2px;border-bottom:1px solid var(--line);border-radius:0}
+li:last-child button{border-bottom:0}
+li button .n{flex:none;width:20px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+li button .t{flex:1;font-size:15px}
+li button .d{flex:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+li button[aria-current=true] .t,li button[aria-current=true] .n{color:var(--acc);font-weight:600}
+.note{color:var(--mute);font-size:13px;margin-top:32px;line-height:1.6}
+.caphead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.caphead h3{margin:0}
+.caps{position:relative;max-height:46vh;overflow-y:auto;background:var(--soft);border-radius:14px;padding:6px 16px;font-size:16px;line-height:1.8;overscroll-behavior:contain}
+.caps[hidden]{display:none}
+.caps p{margin:10px 0}
+.caps .s{cursor:pointer;border-radius:6px;padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s}
+.caps .s:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.caps .s.on{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--ink)}
+.caps .lb{color:var(--acc);font-size:13px;font-weight:600}
+.caps .hd{font-weight:600}
+.caps .sp:not(.seen){filter:blur(6px);user-select:none}
+.caps .msg{color:var(--mute);font-size:14px;margin:12px 0}
+@media (prefers-reduced-motion:reduce){.caps .sp:not(.seen){filter:none;color:transparent;background:var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>/*H1*/</h1>
+
+<div class="now" aria-label="지금 재생">
+  <p class="paper" id="np-paper"></p>
+  <h2 id="np-title"></h2>
+  <p class="part" id="np-part"></p>
+  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치">
+  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+  <div class="ctl">
+    <button id="prev" aria-label="이전 장">이전</button>
+    <button id="back" aria-label="15초 뒤로">-15초</button>
+    <button id="play" class="play" aria-label="재생">▶</button>
+    <button id="fwd" aria-label="15초 앞으로">+15초</button>
+    <button id="next" aria-label="다음 장">다음</button>
+  </div>
+  <div class="seg" id="speeds" role="group" aria-label="배속"></div>
+  <div class="row" id="studyrow"><span>장마다 질문, 핵심 요약, 떠올려 보기 퀴즈</span><button class="sw" id="study" aria-pressed="true">학습 장치 켜짐</button></div>
+  <div id="bgwrap"><div class="row"><span>배경음</span></div>
+  <div class="seg" id="bgs" role="group" aria-label="배경음"></div>
+  <div class="vol"><span>배경음 크기</span><input type="range" id="bgv" min="0" max="60" value="15" aria-label="배경음 크기"></div></div>
+</div>
+
+<section aria-label="지금 읽는 글" id="capsec">
+  <div class="caphead"><h3>지금 읽는 글 (문장을 누르면 거기서부터 들려요)</h3><button class="sw" id="capsw" aria-pressed="true">자막 켜짐</button></div>
+  <div class="caps" id="caps"></div>
+</section>
+
+<section>
+  <h3>장 목차</h3>
+  <ol id="chapters"></ol>
+</section>
+
+<section>
+  <h3>논문 목록 (연도순, 한 편이 끝나면 다음 논문으로 이어서 재생)</h3>
+  <div class="papers" id="papers"></div>
+</section>
+
+<p class="note">/*NOTE*/</p>
+</main>
+<audio id="au" preload="metadata"></audio>
+<audio id="bg" loop preload="none"></audio>
+<script>
+{
+const PAPERS=/*PAPERS*/[];
+const NS=/*NS*/"nangdok:";
+const CHIME=/*CHIME*/true;
+const CAPSON=/*CAPSON*/true;
+const CAPS=/*CAPS*/{};
+const SPEEDS=[0.8,1,1.25,1.5,1.75,2];
+const BGS=[["off","끄기",""]].concat(/*BGS*/[]);
+const HASSTUDY=PAPERS.some(p=>p.chapters.some(c=>c[3]));
+const PART_LABEL={chime:"다음 장으로 넘어가요",pre:"미리 생각해 볼 질문",main:"",post:"이 장의 핵심 · 떠올려 보기"};
+const $=i=>document.getElementById(i), au=$("au"), bg=$("bg");
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
+const store={get(k,d){try{const v=localStorage.getItem(NS+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}};
+let st=Object.assign({p:0,c:0,t:0,r:1,k:"main",study:true,bg:"off",bgv:15,cap:true},store.get("state",{}));
+if(typeof st.p!=="number"){st.p=0}
+{const sp=store.get("state",{});if(sp.pid){const i=PAPERS.findIndex(x=>x.id===sp.pid);if(i>=0)st.p=i}}
+if(!PAPERS[st.p]){st.p=0;st.c=0;st.t=0}
+let paper=PAPERS[st.p]; if(!paper.chapters[st.c]){st.c=0;st.t=0}
+let queue=[],qi=0;
+
+function buildQueue(c,chime){
+ const ch=paper.chapters[c],q=[];
+ if(chime&&CHIME)q.push({kind:"chime",src:"audio/chime.mp3",d:2});
+ if(st.study&&ch[3])q.push({kind:"pre",src:ch[3],d:ch[4]});
+ q.push({kind:"main",src:ch[1],d:ch[2]});
+ if(st.study&&ch[5])q.push({kind:"post",src:ch[5],d:ch[6]});
+ return q;
+}
+function renderPapers(){
+ $("papers").innerHTML=PAPERS.map((p,i)=>{const tot=p.chapters.reduce((a,c)=>a+c[2],0);return `<button class="pcard" data-p="${i}" aria-current="${i===st.p}"><b></b><span>${p.chapters.length}개 장 · ${fmt(tot)}</span></button>`}).join("");
+ $("papers").querySelectorAll(".pcard b").forEach((b,i)=>b.textContent=PAPERS[i].title);
+}
+function renderChapters(){
+ $("chapters").innerHTML=paper.chapters.map((c,i)=>`<li><button data-c="${i}" aria-current="${i===st.c}"><span class="n">${i+1}</span><span class="t"></span><span class="d">${fmt(c[2])}</span></button></li>`).join("");
+ $("chapters").querySelectorAll(".t").forEach((t,i)=>t.textContent=paper.chapters[i][0]);
+}
+function renderSpeeds(){$("speeds").innerHTML=SPEEDS.map(s=>`<button data-s="${s}" aria-pressed="${s===st.r}">${s}배</button>`).join("")}
+function renderStudy(){$("study").setAttribute("aria-pressed",st.study);$("study").textContent=st.study?"학습 장치 켜짐":"학습 장치 꺼짐"}
+function renderBg(){$("bgs").innerHTML=BGS.map(b=>`<button data-b="${b[0]}" aria-pressed="${b[0]===st.bg}">${b[1]}</button>`).join("");$("bgv").value=st.bgv}
+function save(){st.t=au.currentTime||0;st.k=queue[qi]?queue[qi].kind:"main";if(st.k==="chime")st.k=st.study&&paper.chapters[st.c][3]?"pre":"main";st.pid=paper.id;store.set("state",st);const pos=store.get("pos",{});pos[paper.id]={c:st.c,t:st.t,k:st.k};store.set("pos",pos)}
+function meta(){
+ const ch=paper.chapters[st.c],part=queue[qi];
+ $("np-paper").textContent=paper.short;$("np-title").textContent=ch[0];$("np-part").textContent=PART_LABEL[part.kind];
+ $("dur").textContent=fmt(part.d);
+ if(typeof renderCaps==="function")renderCaps();
+ if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:(part.kind==="main"?"":PART_LABEL[part.kind]+" · ")+ch[0],artist:paper.short,album:"논문 낭독"})}catch(e){}}
+}
+function playPart(i,t,autoplay){
+ qi=i;const part=queue[qi];
+ au.src=part.src;au.playbackRate=part.kind==="chime"?1:st.r;
+ meta();
+ const go=()=>{if(t)au.currentTime=t;au.playbackRate=part.kind==="chime"?1:st.r;if(autoplay)au.play().catch(()=>{})};
+ au.addEventListener("loadedmetadata",go,{once:true});
+ save();
+}
+function load(c,kind,t,autoplay,chime){
+ st.c=c;queue=buildQueue(c,chime);
+ let i=queue.findIndex(x=>x.kind===kind);if(i<0)i=queue.findIndex(x=>x.kind==="main");
+ if(!kind)i=0;
+ renderChapters();playPart(i,t,autoplay);
+}
+function switchPaper(p){save();st.p=p;paper=PAPERS[p];renderPapers()}
+function advance(){
+ if(qi<queue.length-1){playPart(qi+1,0,true);return}
+ if(st.c<paper.chapters.length-1){load(st.c+1,null,0,true,true);return}
+ if(st.p<PAPERS.length-1){switchPaper(st.p+1);load(0,null,0,true,true);document.querySelector(".pcard[aria-current=true]")?.scrollIntoView({block:"nearest"});return}
+ st.t=0;save();setPlayIcon();
+}
+function setPlayIcon(){const p=!au.paused;$("play").textContent=p?"❚❚":"▶";$("play").setAttribute("aria-label",p?"일시정지":"재생")}
+function syncBg(){
+ const b=BGS.find(x=>x[0]===st.bg);bg.volume=st.bgv/100;
+ if(!b||!b[2]){bg.pause();return}
+ if(!bg.src.endsWith(b[2])){bg.src=b[2]}
+ if(!au.paused)bg.play().catch(()=>{});else bg.pause();
+}
+
+$("play").addEventListener("click",()=>{au.paused?au.play().catch(()=>{}):au.pause()});
+$("back").addEventListener("click",()=>{au.currentTime=Math.max(0,au.currentTime-15)});
+$("fwd").addEventListener("click",()=>{au.currentTime=Math.min(au.duration||1e9,au.currentTime+15)});
+$("prev").addEventListener("click",()=>{if(au.currentTime>5||qi>0&&queue[qi].kind!=="pre")load(st.c,null,0,!au.paused,false);else if(st.c>0)load(st.c-1,null,0,!au.paused,false)});
+$("next").addEventListener("click",()=>{if(st.c<paper.chapters.length-1)load(st.c+1,null,0,!au.paused,false);else if(st.p<PAPERS.length-1){const pl=!au.paused;switchPaper(st.p+1);load(0,null,0,pl,false)}});
+$("seek").addEventListener("input",e=>{if(au.duration)au.currentTime=au.duration*e.target.value/1000});
+$("speeds").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.r=+b.dataset.s;if(queue[qi].kind!=="chime")au.playbackRate=st.r;renderSpeeds();save()});
+$("study").addEventListener("click",()=>{st.study=!st.study;renderStudy();const cur=queue[qi];const t=au.currentTime;const keep=cur.kind;queue=buildQueue(st.c,false);let i=queue.findIndex(x=>x.src===cur.src);if(i<0){queue=buildQueue(st.c,false);load(st.c,"main",0,!au.paused,false)}else{qi=i;meta()}save()});
+$("bgs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.bg=b.dataset.b;renderBg();syncBg();save()});
+$("bgv").addEventListener("input",e=>{st.bgv=+e.target.value;bg.volume=st.bgv/100;save()});
+$("chapters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;load(+b.dataset.c,null,0,true,false)});
+$("papers").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;switchPaper(+b.dataset.p);const pos=store.get("pos",{})[paper.id]||{c:0,t:0,k:null};load(pos.c||0,pos.k||null,pos.t||0,false,false)});
+au.addEventListener("timeupdate",()=>{$("cur").textContent=fmt(au.currentTime);if(au.duration)$("seek").value=Math.round(au.currentTime/au.duration*1000)});
+au.addEventListener("durationchange",()=>{if(au.duration)$("dur").textContent=fmt(au.duration)});
+au.addEventListener("play",()=>{setPlayIcon();syncBg()});au.addEventListener("pause",()=>{setPlayIcon();save();if(!au.ended)syncBg()});
+au.addEventListener("ended",advance);
+let last=0;au.addEventListener("timeupdate",()=>{const n=Date.now();if(n-last>5000){last=n;save()}});
+const posState=()=>{try{if("mediaSession" in navigator&&au.duration)navigator.mediaSession.setPositionState({duration:au.duration,playbackRate:au.playbackRate,position:Math.min(au.currentTime,au.duration)})}catch(e){}};
+au.addEventListener("loadedmetadata",posState);au.addEventListener("ratechange",posState);au.addEventListener("seeked",posState);
+au.addEventListener("play",()=>{try{navigator.mediaSession.playbackState="playing"}catch(e){};posState()});
+au.addEventListener("pause",()=>{try{navigator.mediaSession.playbackState="paused"}catch(e){}});
+if("mediaSession" in navigator){try{
+ navigator.mediaSession.setActionHandler("play",()=>au.play().catch(()=>{}));
+ navigator.mediaSession.setActionHandler("pause",()=>au.pause());
+ navigator.mediaSession.setActionHandler("seekto",d=>{if(d.seekTime!=null){au.currentTime=d.seekTime;posState()}});
+ navigator.mediaSession.setActionHandler("seekbackward",()=>$("back").click());
+ navigator.mediaSession.setActionHandler("seekforward",()=>$("fwd").click());
+ navigator.mediaSession.setActionHandler("previoustrack",()=>$("prev").click());
+ navigator.mediaSession.setActionHandler("nexttrack",()=>$("next").click());
+}catch(e){}}
+
+let capList=[],capIdx=-1,capUser=0;
+function capData(){const c=CAPS[paper.id];if(!c||c==="loading"||c==="error")return null;const e=c[st.c];if(!e)return null;const k=queue[qi]?queue[qi].kind:"main";return e[k]||null}
+function loadCaps(pid){if(CAPS[pid])return;if(location.protocol==="file:"){CAPS[pid]="error";return}CAPS[pid]="loading";fetch("captions/"+pid+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CAPS[pid]=j;if(paper.id===pid)renderCaps()}).catch(()=>{CAPS[pid]="error";if(paper.id===pid)renderCaps()})}
+function renderCaps(){
+ const box=$("caps");$("capsw").setAttribute("aria-pressed",st.cap);$("capsw").textContent=st.cap?"자막 켜짐":"자막 꺼짐";box.hidden=!st.cap;
+ capIdx=-1;capList=[];
+ const part=queue[qi];if(!part){box.innerHTML="";return}
+ if(part.kind==="chime"){box.innerHTML='<p class="msg">다음 장으로 넘어가요.</p>';return}
+ const c=CAPS[paper.id];
+ if(!c||c==="loading"){loadCaps(paper.id);box.innerHTML='<p class="msg">자막을 불러오는 중이에요.</p>';return}
+ const d=capData();
+ if(!d){box.innerHTML='<p class="msg">'+(c==="error"?"자막을 불러오지 못했어요.":"이 부분은 자막이 없어요.")+'</p>';return}
+ capList=d;const frag=document.createDocumentFragment();let p=null;
+ d.forEach((s,i)=>{if(!p||(s[2]&1)||(s[2]&8)){p=document.createElement("p");frag.appendChild(p)}
+  const sp=document.createElement("span");sp.className="s"+((s[2]&8)?" lb":"")+((s[2]&4)?" sp":"")+(part.kind==="main"&&st.c>0&&i===0?" hd":"");sp.dataset.i=i;sp.textContent=s[1];p.appendChild(sp);p.appendChild(document.createTextNode(" "))});
+ box.innerHTML="";box.appendChild(frag);box.scrollTop=0;updateCap(true);
+}
+function updateCap(force){
+ if(!capList.length||!st.cap)return;const t=au.currentTime||0;
+ let lo=0,hi=capList.length-1,i=-1;while(lo<=hi){const m=(lo+hi)>>1;if(capList[m][0]<=t+0.05){i=m;lo=m+1}else hi=m-1}
+ if(i===capIdx&&!force)return;const box=$("caps");
+ box.querySelector(".s.on")?.classList.remove("on");capIdx=i;
+ box.querySelectorAll(".sp").forEach(e=>{e.classList.toggle("seen",+e.dataset.i<=i)});
+ if(i<0)return;const el=box.querySelector('.s[data-i="'+i+'"]');if(!el)return;el.classList.add("on");
+ if(Date.now()-capUser>5000){const top=el.offsetTop-box.clientHeight/3;box.scrollTo({top:Math.max(0,top),behavior:force?"auto":"smooth"})}
+}
+$("caps").addEventListener("click",e=>{const s=e.target.closest(".s");if(!s||!capList[+s.dataset.i])return;capUser=0;au.currentTime=capList[+s.dataset.i][0];if(au.paused)au.play().catch(()=>{});updateCap(true)});
+["wheel","touchmove"].forEach(ev=>$("caps").addEventListener(ev,()=>{capUser=Date.now()},{passive:true}));
+$("capsw").addEventListener("click",()=>{st.cap=!st.cap;save();renderCaps()});
+au.addEventListener("timeupdate",()=>updateCap(false));au.addEventListener("seeked",()=>updateCap(true));
+
+if(!HASSTUDY){$("studyrow").hidden=true;st.study=false}
+if(BGS.length<2){$("bgwrap").hidden=true;st.bg="off"}
+if(!CAPSON){$("capsec").hidden=true;st.cap=false}
+if(!PAPERS.length){document.querySelector("main").innerHTML="<p>아직 낭독한 글이 없어요.</p>"}else{
+renderPapers();renderSpeeds();renderStudy();renderBg();
+{const sv=store.get("state",{});load(st.c,sv.k||"main",st.t,false,false)}
+}
+}
+</script>
+</body>
+</html>

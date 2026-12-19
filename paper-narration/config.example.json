@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "language": "ko",
+  "engine": {
+    "name": "supertonic-3",
+    "model_dir": "~/models/supertonic-3",
+    "voice": "F1",
+    "en_voice": null,
+    "steps": 8,
+    "command": null
+  },
+  "reading": {
+    "speed": 1.0,
+    "pause": 0.35,
+    "english": "read"
+  },
+  "filters": {
+    "hanja": true,
+    "citations": true,
+    "footnote_marks": true,
+    "footnotes": true,
+    "tables": true,
+    "figure_captions": false,
+    "references": true,
+    "english_abstract": true,
+    "front_matter": true,
+    "page_headers": true
+  },
+  "chapters": {
+    "split": true,
+    "full_file": false
+  },
+  "study": {
+    "enabled": true,
+    "pre_questions": 1,
+    "summary_sentences": 3,
+    "quiz": 3,
+    "answer_wait": 5.0
+  },
+  "player": {
+    "title": "논문 낭독 플레이어",
+    "order": "year",
+    "background": [
+      "brown",
+      "rain",
+      "ambient"
+    ],
+    "chime": true,
+    "captions": true,
+    "bitrate": "32k",
+    "storage_key": null
+  },
+  "delivery": "player-page"
+}
