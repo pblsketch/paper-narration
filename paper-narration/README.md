@@ -29,6 +29,11 @@
 - 모델 내려받기용 접속 허용: `huggingface.co`, `*.hf.co`(예: `us.aws.cdn.hf.co`)
 - 디스크: 모델 약 380MB(Supertonic 3), 약 250MB(Supertonic 2), 약 2.4GB(Qwen3-TTS 0.6B)와 PyTorch
 
+## 출처와 감사
+이 스킬은 노대원 교수님의 **글숨**(학술 논문 특화 무료 음성 리더)을 참고해 만들었습니다. 논문을 소리 내어 읽어 주는 방식, 한자 병기·본문 인용·각주를 걸러 읽는 방식, 0.8~2.5배 속도 범위를 글숨에서 착안했습니다. 이 스킬의 코드는 새로 작성했으며 글숨의 코드는 들어 있지 않습니다.
+- 글숨 Web: https://daewonnoh.github.io/geulsum/web/
+- 글숨 저장소: https://github.com/daewonnoh/geulsum
+
 ## 알아 둘 것
 - 낭독 속도(4코어 클라우드 CPU): Supertonic은 1시간 30분짜리 논문이 15~25분, Qwen3-TTS는 CPU에서 5시간 가까이 걸립니다.
 - Claude 페이지로 올릴 때: 한 버전에 모두 256MiB, 파일 하나 32MiB까지. 32k 음성 기준으로 한 페이지에 약 15~17시간 분량이 들어갑니다. 넘으면 플레이어를 나눕니다.

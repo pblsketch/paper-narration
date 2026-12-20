@@ -73,6 +73,9 @@ python3 $S/nangdok.py status
 - 모델 라이선스(OpenRAIL-M)에 금지된 쓰임새가 있다. 처음 설정할 때 한 번 알린다.
 - 실패하면 막힌 단계와 오류를 그대로 알리고, 다른 우회로를 찾지 않는다.
 
+## 출처
+노대원 교수님의 글숨(https://daewonnoh.github.io/geulsum/web/ , https://github.com/daewonnoh/geulsum)을 참고해 만든 스킬이다. 사용자에게 이 스킬을 소개하거나 결과를 공유할 때 이 출처를 함께 밝힌다.
+
 ## 파일
 - `scripts/nangdok.py` 명령 도구 · `nd_text.py` 본문 뽑기·거르기·장 나누기 · `nd_audio.py` 낭독 엔진(Supertonic, Qwen3-TTS, command)·이어 붙이기 · `nd_config.py` 설정 기본값과 검사 · `supertonic_helper.py` Supertone 공식 예제 코드(MIT)
 - `assets/player.tpl.html` 플레이어 틀 · `assets/bg-*.mp3`, `chime.mp3` 배경음·알림음(코드로 만든 소리)

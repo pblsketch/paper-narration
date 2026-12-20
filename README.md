@@ -20,6 +20,11 @@
 
 자세한 사용 안내: [`paper-narration/README.md`](paper-narration/README.md)
 
+## 출처와 감사
+이 스킬은 노대원 교수님의 **글숨**(학술 논문 특화 무료 음성 리더)을 참고해 만들었습니다. 논문을 소리 내어 읽어 주는 방식, 한자 병기·본문 인용·각주를 걸러 읽는 방식, 0.8~2.5배 속도 범위를 글숨에서 착안했습니다. 이 스킬의 코드는 새로 작성했으며 글숨의 코드는 들어 있지 않습니다.
+- 글숨 Web: https://daewonnoh.github.io/geulsum/web/
+- 글숨 저장소: https://github.com/daewonnoh/geulsum
+
 ## 라이선스와 포함하지 않은 것
 - 낭독 모델 가중치는 저장소에 넣지 않았습니다. 처음 쓸 때 `setup-model` 명령이 Hugging Face 공식 저장소(Supertone/supertonic-3, supertonic-2, Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice)에서 내려받습니다. Supertonic은 OpenRAIL-M(금지된 쓰임새 목록 있음), Qwen3-TTS는 Apache-2.0입니다.
 - `paper-narration/scripts/supertonic_helper.py`는 Supertone 공식 예제 코드이며 MIT 라이선스입니다 (`paper-narration/scripts/LICENSE-supertonic-code-MIT.txt`).
