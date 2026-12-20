@@ -12,7 +12,7 @@
 처음 쓸 때 모델마다 모든 목소리로 같은 문장을 읽은 맛보기 페이지를 만들어 들어 보고 고릅니다. 조사한 다른 모델과 넣지 않은 이유: [`paper-narration/references/models.md`](paper-narration/references/models.md)
 
 ## 설치
-- **Claude(claude.ai, Claude 앱)**: [Releases](../../releases)에서 `paper-narration.zip`을 받아 사이드바 Plugins → Add → Upload plugin으로 올립니다. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다.
+- **Claude(claude.ai, Claude 앱)**: `paper-narration` 폴더를 zip으로 묶어(zip 안 맨 위 폴더 이름이 `paper-narration`이어야 함) 사이드바 Plugins → Add → Upload plugin으로 올립니다. [Releases](../../releases)에 `paper-narration.zip`이 있으면 그걸 받아 써도 됩니다. GitHub의 Code → Download ZIP은 폴더가 한 겹 더 감싸져 있으니 풀어서 `paper-narration` 폴더만 다시 묶으세요. 설정에서 코드 실행("Code execution and file creation")이 켜져 있어야 합니다.
 - **Claude Code**: `paper-narration/` 폴더를 `~/.claude/skills/`에 둡니다.
 - **OpenAI dots, Meta Muse**: 사용자가 스킬을 설치하는 공식 방법은 확인하지 못했지만 둘 다 자기 리눅스 환경에서 코드를 돌릴 수 있다고 알려져 있습니다. zip을 주고 "풀어서 SKILL.md대로 해 줘, 먼저 check를 돌려 줘"라고 부탁해 보세요.
 - **Pickle**: 브라우저·전화 에이전트라 이 스킬을 돌린 근거를 찾지 못했습니다.
